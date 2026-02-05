@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闪码付 - 闪电接入，码上收付</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1890FF;
+            text-decoration: none;
+        }
+        
+        .logo img {
+            width: 40px;
+            margin-right: 0.5rem;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-item {
+            margin-left: 2rem;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #1890FF;
+        }
+        
+        .nav-btn {
+            background-color: #1890FF;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            background-color: #40a9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+        }
+        
+        /* 移动端菜单 */
+        .menu-toggle {
+            display: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        
+        /* 首屏区域 */
+        .hero {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 120px 2rem 80px;
+            text-align: center;
+            margin-top: 70px;
+        }
+        
+        .hero-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #333;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #666;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background-color: #1890FF;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            color: #1890FF;
+            border: 1px solid #1890FF;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #f0f7ff;
+            transform: translateY(-2px);
+        }
+        
+        /* 核心功能区域 */
+        .features {
+            padding: 80px 2rem;
+            background-color: white;
+        }
+        
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 3rem;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .feature-card {
+            background-color: #f9f9f9;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: #1890FF;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .feature-card p {
+            color: #666;
+        }
+        
+        /* 应用场景 */
+        .scenarios {
+            padding: 80px 2rem;
+            background-color: #f5f5f5;
+        }
+        
+        .scenarios-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .scenario-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        
+        .scenario-icon {
+            font-size: 3rem;
+            color: #1890FF;
+            margin-bottom: 1rem;
+        }
+        
+        .scenario-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        /* 价格方案 */
+        .pricing {
+            padding: 80px 2rem;
+            background-color: white;
+        }
+        
+        .pricing-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .pricing-card {
+            background-color: #f9f9f9;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        
+        .pricing-card.featured {
+            background-color: #e6f7ff;
+            border: 2px solid #1890FF;
+        }
+        
+        .pricing-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .price {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1890FF;
+        }
+        
+        .price-unit {
+            font-size: 1rem;
+            color: #666;
+        }
+        
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        
+        .pricing-features li {
+            padding: 0.5rem 0;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+        
+        /* 联系我们 */
+        .contact {
+            padding: 80px 2rem;
+            background-color: #f5f5f5;
+        }
+        
+        .contact-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        
+        .contact-item {
+            text-align: center;
+        }
+        
+        .qrcode {
+            width: 150px;
+            height: 150px;
+            background-color: white;
+            border: 1px solid #ddd;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+        
+        /* 底部 */
+        .footer {
+            background-color: #333;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .nav-menu {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background-color: white;
+                flex-direction: column;
+                align-items: center;
+                padding: 2rem;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                transform: translateY(-150%);
+                transition: transform 0.3s ease;
+                z-index: 999;
+            }
+            
+            .nav-menu.active {
+                transform: translateY(0);
+            }
+            
+            .nav-item {
+                margin: 1rem 0;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+                gap: 2rem;
+            }
+        }
+        
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg width="140" height="36" viewBox="0 0 140 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 图标背景圆角矩形 -->
+                    <rect x="0" y="2" width="32" height="32" rx="8" fill="#1890FF"/>
+                    
+                    <!-- 闪电图标 -->
+                    <path d="M18.5 6L10 19H15L13.5 30L24 16H18L18.5 6Z" fill="white"/>
+                    
+                    <!-- 支付线条装饰 -->
+                    <path d="M8 24H12" stroke="#FF7A00" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24H26" stroke="#FF7A00" stroke-width="2" stroke-linecap="round"/>
+                    
+                    <!-- 文字：闪码付 -->
+                    <text x="42" y="25" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#1890FF">闪码付</text>
+                </svg>
+            </a>
+            <div class="menu-toggle">☰</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#features" class="nav-link">产品功能</a></li>
+                <li class="nav-item"><a href="#scenarios" class="nav-link">解决方案</a></li>
+                <li class="nav-item"><a href="#pricing" class="nav-link">价格方案</a></li>
+                <li class="nav-item"><a href="#about" class="nav-link">关于我们</a></li>
+                <li class="nav-item"><a href="#contact" class="nav-btn">立即接入</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <!-- 首屏区域 -->
+    <section class="hero">
+        <div class="hero-container">
+            <h1>闪电接入，码上收付</h1>
+            <p>为中小微企业提供一站式智能支付 SaaS 系统</p>
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary">免费试用</a>
+                <a href="#" class="btn btn-secondary">查看演示</a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 核心功能 -->
+    <section class="features" id="features">
+        <div class="features-container">
+            <h2 class="section-title">核心功能</h2>
+            <p class="section-subtitle">为您的企业提供全方位的支付解决方案</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>聚合支付</h3>
+                    <p>一个二维码支持微信、支付宝、云闪付等多种支付方式，简化收款流程，提高收银效率。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>智能分账</h3>
+                    <p>灵活的资金结算规则，支持多维度分账配置，满足不同业务场景的资金管理需求。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>数据看板</h3>
+                    <p>实时交易流水和多维度报表分析，帮助您掌握业务动态，做出明智决策。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 应用场景 -->
+    <section class="scenarios" id="scenarios">
+        <div class="scenarios-container">
+            <h2 class="section-title">应用场景</h2>
+            <p class="section-subtitle">适用于多种行业的支付解决方案</p>
+            <div class="scenarios-grid">
+                <div class="scenario-card">
+                    <div class="scenario-icon">🍽️</div>
+                    <h3>餐饮零售</h3>
+                    <p>快速收款，减少排队等待</p>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-icon">🛒</div>
+                    <h3>线上商城</h3>
+                    <p>安全支付，提升转化率</p>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-icon">🏟️</div>
+                    <h3>体育场馆</h3>
+                    <p>便捷购票，快速入场</p>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-icon">📚</div>
+                    <h3>教育培训</h3>
+                    <p>学费缴纳，课程报名</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 价格方案 -->
+    <section class="pricing" id="pricing">
+        <div class="pricing-container">
+            <h2 class="section-title">价格方案</h2>
+            <p class="section-subtitle">选择适合您企业的支付解决方案</p>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>免费版</h3>
+                    <div class="price">¥0<span class="price-unit">/月</span></div>
+                    <ul class="pricing-features">
+                        <li>基础聚合支付</li>
+                        <li>交易流水查询</li>
+                        <li>单店铺管理</li>
+                        <li>邮件技术支持</li>
+                    </ul>
+                    <a href="#" class="btn btn-secondary">立即使用</a>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>专业版</h3>
+                    <div class="price">¥299<span class="price-unit">/月</span></div>
+                    <ul class="pricing-features">
+                        <li>全功能聚合支付</li>
+                        <li>智能分账系统</li>
+                        <li>多维度数据报表</li>
+                        <li>多店铺管理</li>
+                        <li>7×12小时技术支持</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary">立即购买</a>
+                </div>
+                <div class="pricing-card">
+                    <h3>企业版</h3>
+                    <div class="price">定制<span class="price-unit">价格</span></div>
+                    <ul class="pricing-features">
+                        <li>企业级聚合支付</li>
+                        <li>高级分账规则</li>
+                        <li>自定义数据报表</li>
+                        <li>无限店铺管理</li>
+                        <li>专属客户成功经理</li>
+                        <li>24×7小时技术支持</li>
+                    </ul>
+                    <a href="#" class="btn btn-secondary">联系销售</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 联系我们 -->
+    <section class="contact" id="contact">
+        <div class="contact-container">
+            <h2 class="section-title">联系我们</h2>
+            <p class="section-subtitle">如有任何问题，欢迎随时联系我们</p>
+            <div class="contact-info">
+            <div class="contact-item">
+                <h3>邮箱咨询</h3>
+                <p>309591265@qq.com</p>
+            </div>
+            <div class="contact-item">
+                <h3>联系电话</h3>
+                <p>13392929859</p>
+            </div>
+            <div class="contact-item">
+                <h3>公司地址</h3>
+                <p>中山市西区剑桥郡3区75卡</p>
+            </div>
+            <div class="contact-item">
+                <h3>微信咨询</h3>
+                <img src="wechat-qrcode.png" alt="企业微信二维码" style="width: 150px; height: 150px; margin: 0 auto 1rem; border-radius: 8px;" />
+                <p>扫码添加客服</p>
+            </div>
+        </div>
+        </div>
+    </section>
+    
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 闪码付 版权所有 | 京ICP备12345678号</p>
+        </div>
+    </footer>
+    
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+        
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+        });
+        
+        // 滚动时导航栏效果
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+                navbar.style.backdropFilter = 'blur(10px)';
+            } else {
+                navbar.style.background = 'white';
+                navbar.style.backdropFilter = 'none';
+            }
+        });
+        
+        // 平滑滚动到锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    
+                    // 关闭移动端菜单
+                    navMenu.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
